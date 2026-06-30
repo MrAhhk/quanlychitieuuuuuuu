@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ứng dụng Quản lý Chi tiêu Cá nhân - Theo dõi, phân loại và thống kê chi tiêu hàng ngày một cách trực quan và hiệu quả.">
+    <title>Quản Lý Chi Tiêu Cá Nhân | Personal Expense Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ===== ANIMATED BACKGROUND ===== -->
+    <div class="bg-animation">
+        <div class="bg-orb bg-orb--1"></div>
+        <div class="bg-orb bg-orb--2"></div>
+        <div class="bg-orb bg-orb--3"></div>
+    </div>
+
+    <!-- ===== MAIN APP CONTAINER ===== -->
+    <div class="app-container">
+
+        <!-- ===== HEADER ===== -->
+        <header class="app-header" id="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                            <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="header-title">Quản Lý Chi Tiêu</h1>
+                        <p class="header-subtitle">Personal Expense Manager</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-date" id="header-date"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== ACTION BAR TOP (TABS & ADD GLOBAL) ===== -->
+        <div class="action-bar-top" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-md);">
+            <div class="app-tabs" style="margin-bottom: 0;">
+                <button class="tab-btn active" data-tab="dashboard">📊 Tổng quan & Cân đối</button>
+                <button class="tab-btn" data-tab="expenses">💸 Chi tiêu</button>
+                <button class="tab-btn" data-tab="incomes">📈 Thu nhập</button>
+                <button class="tab-btn" data-tab="assets">🏢 Tài sản</button>
+                <button class="tab-btn" data-tab="liabilities">🏢 Tiêu sản</button>
+            </div>
+            <button class="btn btn--primary" id="btn-add-global" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm khoản mới
+            </button>
+        </div>
+
+        <!-- ==========================================
+             TAB 1: DASHBOARD & BALANCE SHEET
+             ========================================== -->
+        <div class="tab-content active" id="tab-dashboard">
+            <section class="summary-section">
+                <div class="summary-card summary-card--networth">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tài sản ròng</span>
+                        <span class="summary-card__value" id="dash-net-worth">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--balance">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tổng tài sản</span>
+                        <span class="summary-card__value" id="dash-total-assets">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--liability">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tổng tiêu sản</span>
+                        <span class="summary-card__value" id="dash-total-liabilities">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--balance" id="card-dash-cashflow">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m8 12 4 4 4-4"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Dòng tiền ròng</span>
+                        <span class="summary-card__value" id="dash-net-cashflow">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--income">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Thu nhập tháng</span>
+                        <span class="summary-card__value" id="dash-total-income">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--total">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Chi tiêu tháng</span>
+                        <span class="summary-card__value" id="dash-total-expense">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--balance">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Thu nhập bị động</span>
+                        <span class="summary-card__value" id="dash-passive-income">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--freedom" id="card-freedom">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tự do Tài chính</span>
+                        <span class="summary-card__value" id="dash-freedom-ratio">0%</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="panel">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+                            Dòng tiền (Thu nhập vs Chi tiêu)
+                        </h2>
+                    </div>
+                    <div class="chart-container" style="min-height: 280px;">
+                        <canvas id="cashflow-comparison-chart"></canvas>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            Báo cáo Balance Sheet
+                        </h2>
+                    </div>
+                    <div class="table-wrapper" style="max-height: 280px; padding: var(--space-md);">
+                        <div class="details-list">
+                            <div class="details-row">
+                                <span class="details-row__label">🏢 Tổng Tài sản (Assets)</span>
+                                <span class="details-row__value details-row__value--success" id="bs-total-assets">0 VNĐ</span>
+                            </div>
+                            <div class="details-row">
+                                <span class="details-row__label">⚖️ Tổng Tiêu sản (Liabilities)</span>
+                                <span class="details-row__value details-row__value--danger" id="bs-total-liabilities">0 VNĐ</span>
+                            </div>
+                            <div class="details-row">
+                                <span class="details-row__label">🛡️ Tài sản ròng (Net Worth)</span>
+                                <span class="details-row__value details-row__value--warning" id="bs-net-worth">0 VNĐ</span>
+                            </div>
+                            <div class="details-row">
+                                <span class="details-row__label">💼 Thu nhập tháng (Monthly Income)</span>
+                                <span class="details-row__value details-row__value--success" id="bs-total-income-month">0 VNĐ</span>
+                            </div>
+                            <div class="details-row">
+                                <span class="details-row__label">🏖️ Thu nhập bị động (Passive Income)</span>
+                                <span class="details-row__value details-row__value--success" id="bs-total-income-passive">0 VNĐ</span>
+                            </div>
+                            <div class="details-row">
+                                <span class="details-row__label">💳 Chi tiêu tháng (Monthly Expenses)</span>
+                                <span class="details-row__value details-row__value--danger" id="bs-total-expense-month">0 VNĐ</span>
+                            </div>
+                            <div class="details-row">
+                                <span class="details-row__label">⚖️ Chi phí tiêu sản (Liability Expenses)</span>
+                                <span class="details-row__value details-row__value--danger" id="bs-total-expense-liability">0 VNĐ</span>
+                            </div>
+                            <div class="details-row" style="border-top: 2px dashed var(--glass-border); padding-top: var(--space-md); margin-top: var(--space-xs);">
+                                <span class="details-row__label">🔄 Dòng tiền ròng (Net Cash Flow)</span>
+                                <span class="details-row__value" id="bs-net-cashflow">0 VNĐ</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             TAB 2: EXPENSES (ORIGINAL EXPENSE PANEL)
+             ========================================== -->
+        <div class="tab-content" id="tab-expenses">
+            <section class="summary-section">
+                <div class="summary-card summary-card--total" id="card-total">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tổng chi tháng này</span>
+                        <span class="summary-card__value" id="total-month">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--count" id="card-count">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Số khoản chi</span>
+                        <span class="summary-card__value" id="total-count">0</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--today" id="card-today">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Chi tiêu hôm nay</span>
+                        <span class="summary-card__value" id="total-today">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--avg" id="card-avg">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Trung bình/ngày</span>
+                        <span class="summary-card__value" id="total-avg">0 VNĐ</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACTION BAR FOR FILTERS -->
+            <section class="action-bar" id="action-bar" style="margin-bottom: var(--space-md);">
+                <div class="filter-group" style="margin-left: auto;">
+                    <div class="filter-item">
+                        <label for="filter-category">Danh mục:</label>
+                        <select id="filter-category">
+                            <option value="all">Tất cả</option>
+                            <option value="Ăn uống">🍜 Ăn uống</option>
+                            <option value="Học tập">📚 Học tập</option>
+                            <option value="Giải trí">🎮 Giải trí</option>
+                            <option value="Đi lại">🚗 Đi lại</option>
+                            <option value="Sức khỏe">💊 Sức khỏe</option>
+                            <option value="Khác">📦 Khác</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label for="filter-month">Tháng:</label>
+                        <input type="month" id="filter-month">
+                    </div>
+                    <button class="btn btn--ghost" id="btn-clear-filter" type="button">Xóa bộ lọc</button>
+                </div>
+            </section>
+
+            <main class="main-grid">
+                <section class="panel panel--table" id="panel-table">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            Danh sách chi tiêu
+                        </h2>
+                        <span class="panel__badge" id="table-count-badge">0 khoản</span>
+                    </div>
+                    <div class="table-wrapper" id="table-wrapper">
+                        <table class="expense-table" id="expense-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-stt">STT</th>
+                                    <th class="th-date sortable" data-sort="date">Ngày <span class="sort-icon"></span></th>
+                                    <th class="th-desc sortable" data-sort="description">Nội dung <span class="sort-icon"></span></th>
+                                    <th class="th-amount sortable" data-sort="amount">Số tiền <span class="sort-icon"></span></th>
+                                    <th class="th-cat sortable" data-sort="category">Phân loại <span class="sort-icon"></span></th>
+                                    <th class="th-action">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expense-tbody"></tbody>
+                        </table>
+                        <div class="empty-state" id="empty-state" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                            <p>Chưa có khoản chi tiêu nào</p>
+                            <span>Nhấn nút "Thêm khoản mới" để bắt đầu!</span>
+                        </div>
+                    </div>
+                    <div class="table-footer" id="table-footer">
+                        <span class="table-footer__label">Tổng cộng:</span>
+                        <span class="table-footer__value" id="table-total">0 VNĐ</span>
+                    </div>
+                </section>
+                <section class="panel panel--chart" id="panel-chart">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                            Biểu đồ phân loại
+                        </h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="category-chart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="chart-legend"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ==========================================
+             TAB 3: INCOMES PANEL
+             ========================================== -->
+        <div class="tab-content" id="tab-incomes">
+            <section class="summary-section">
+                <div class="summary-card summary-card--income">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tổng thu nhập tháng</span>
+                        <span class="summary-card__value" id="inc-total-month">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--balance">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Thu nhập bị động</span>
+                        <span class="summary-card__value" id="inc-total-passive">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--count">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Số khoản thu</span>
+                        <span class="summary-card__value" id="inc-total-count">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <main class="main-grid">
+                <section class="panel panel--table">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                            Danh sách thu nhập
+                        </h2>
+                        <span class="panel__badge" id="inc-count-badge">0 khoản</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="expense-table" id="income-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-stt">STT</th>
+                                    <th class="th-date sortable" data-sort="date">Ngày <span class="sort-icon"></span></th>
+                                    <th class="th-desc sortable" data-sort="description">Nội dung <span class="sort-icon"></span></th>
+                                    <th class="th-amount sortable" data-sort="amount">Số tiền <span class="sort-icon"></span></th>
+                                    <th class="th-cat sortable" data-sort="category">Phân loại <span class="sort-icon"></span></th>
+                                    <th style="width: 120px;">Loại hình</th>
+                                    <th class="th-action">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="income-tbody"></tbody>
+                        </table>
+                        <div class="empty-state" id="inc-empty-state" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                            <p>Chưa có khoản thu nhập nào</p>
+                            <span>Nhấn nút "Thêm khoản mới" để bắt đầu!</span>
+                        </div>
+                    </div>
+                    <div class="table-footer">
+                        <span class="table-footer__label">Tổng cộng:</span>
+                        <span class="table-footer__value" id="inc-total" style="color: var(--accent-success);">0 VNĐ</span>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                            Cơ cấu thu nhập
+                        </h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="income-chart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="inc-chart-legend"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ==========================================
+             TAB 4: ASSETS PANEL
+             ========================================== -->
+        <div class="tab-content" id="tab-assets">
+            <section class="summary-section">
+                <div class="summary-card summary-card--networth">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tổng tài sản</span>
+                        <span class="summary-card__value" id="ast-total-value">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--balance">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">TN bị động tự động/tháng</span>
+                        <span class="summary-card__value" id="ast-passive-income">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--count">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Số lượng tài sản</span>
+                        <span class="summary-card__value" id="ast-total-count">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <main class="main-grid">
+                <section class="panel panel--table">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                            Danh mục tài sản
+                        </h2>
+                        <span class="panel__badge" id="ast-count-badge">0 tài sản</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="expense-table" id="asset-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-stt">STT</th>
+                                    <th class="th-date sortable" data-sort="date">Ngày mua <span class="sort-icon"></span></th>
+                                    <th class="th-desc sortable" data-sort="description">Tên tài sản <span class="sort-icon"></span></th>
+                                    <th class="th-amount sortable" data-sort="amount">Giá trị tài sản <span class="sort-icon"></span></th>
+                                    <th class="th-cat sortable" data-sort="category">Phân loại <span class="sort-icon"></span></th>
+                                    <th style="width: 140px;">TN bị động/tháng</th>
+                                    <th class="th-action">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="asset-tbody"></tbody>
+                        </table>
+                        <div class="empty-state" id="ast-empty-state" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                            <p>Chưa khai báo tài sản nào</p>
+                            <span>Nhấn nút "Thêm khoản mới" để bắt đầu!</span>
+                        </div>
+                    </div>
+                    <div class="table-footer">
+                        <span class="table-footer__label">Tổng giá trị:</span>
+                        <span class="table-footer__value" id="ast-total" style="color: var(--accent-warning);">0 VNĐ</span>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                            Cơ cấu tài sản
+                        </h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="asset-chart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="ast-chart-legend"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ==========================================
+             TAB 5: LIABILITIES PANEL
+             ========================================== -->
+        <div class="tab-content" id="tab-liabilities">
+            <section class="summary-section">
+                <div class="summary-card summary-card--liability">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Tổng tiêu sản</span>
+                        <span class="summary-card__value" id="lia-total-value">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--total">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Chi phí phát sinh/tháng</span>
+                        <span class="summary-card__value" id="lia-expense-generated">0 VNĐ</span>
+                    </div>
+                </div>
+                <div class="summary-card summary-card--count">
+                    <div class="summary-card__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    </div>
+                    <div class="summary-card__content">
+                        <span class="summary-card__label">Số lượng tiêu sản</span>
+                        <span class="summary-card__value" id="lia-total-count">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <main class="main-grid">
+                <section class="panel panel--table">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            Danh mục tiêu sản
+                        </h2>
+                        <span class="panel__badge" id="lia-count-badge">0 tiêu sản</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="expense-table" id="liability-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-stt">STT</th>
+                                    <th class="th-date sortable" data-sort="date">Ngày vay <span class="sort-icon"></span></th>
+                                    <th class="th-desc sortable" data-sort="description">Tên tiêu sản <span class="sort-icon"></span></th>
+                                    <th class="th-amount sortable" data-sort="amount">Giá trị tiêu sản <span class="sort-icon"></span></th>
+                                    <th class="th-cat sortable" data-sort="category">Phân loại <span class="sort-icon"></span></th>
+                                    <th style="width: 160px;">Chi phí phát sinh/tháng</th>
+                                    <th class="th-action">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="liability-tbody"></tbody>
+                        </table>
+                        <div class="empty-state" id="lia-empty-state" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <p>Chưa khai báo tiêu sản nào</p>
+                            <span>Nhấn nút "Thêm khoản mới" để bắt đầu!</span>
+                        </div>
+                    </div>
+                    <div class="table-footer">
+                        <span class="table-footer__label">Tổng dư nợ:</span>
+                        <span class="table-footer__value" id="lia-total" style="color: var(--accent-danger);">0 VNĐ</span>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel__header">
+                        <h2 class="panel__title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                            Cơ cấu tiêu sản
+                        </h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="liability-chart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="lia-chart-legend"></div>
+                </section>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- ===== ADD FINANCIAL ITEM MODAL ===== -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal-add" role="dialog" aria-labelledby="modal-title">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modal-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Thêm khoản mới
+                </h2>
+                <button class="modal__close" id="modal-close" type="button" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <!-- Type Selector inside Modal -->
+            <div class="modal-tabs" id="modal-type-tabs">
+                <div class="modal-tab active" data-type="expense">💸 Chi tiêu</div>
+                <div class="modal-tab" data-type="income">📈 Thu nhập</div>
+                <div class="modal-tab" data-type="asset">🏢 Tài sản</div>
+                <div class="modal-tab" data-type="liability">🏢 Tiêu sản</div>
+            </div>
+
+            <form class="modal__form" id="expense-form">
+                <div class="form-group">
+                    <label for="input-date" id="label-date">📅 Ngày giao dịch</label>
+                    <input type="date" id="input-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="input-desc" id="label-desc">📝 Nội dung chi tiết</label>
+                    <input type="text" id="input-desc" placeholder="Ví dụ: Mua sách, Nhận lương..." required maxlength="100">
+                    <span class="form-hint" id="desc-hint">0/100 ký tự</span>
+                </div>
+                <div class="form-group">
+                    <label for="input-amount" id="label-amount">💰 Số tiền (VNĐ)</label>
+                    <input type="text" id="input-amount" placeholder="Ví dụ: 50000" required inputmode="numeric">
+                    <span class="form-hint" id="amount-preview"></span>
+                </div>
+                
+                <!-- Income Specific: Type of Income -->
+                <div class="form-group hidden" id="group-income-type">
+                    <label>💼 Loại hình thu nhập</label>
+                    <div class="category-grid">
+                        <label class="category-chip">
+                            <input type="radio" name="income_type" value="active" checked>
+                            <span>💼 Chủ động</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="income_type" value="passive">
+                            <span>🏖️ Bị động</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Asset Specific: Passive Income Generated -->
+                <div class="form-group hidden" id="group-passive-income">
+                    <label for="input-passive-income">🏖️ Thu nhập bị động tạo ra mỗi tháng (nếu có)</label>
+                    <input type="text" id="input-passive-income" placeholder="Ví dụ: 2000000" inputmode="numeric">
+                    <span class="form-hint" id="passive-income-preview"></span>
+                </div>
+
+                <!-- Liability Specific: Expense Generated -->
+                <div class="form-group hidden" id="group-liability-expense">
+                    <label for="input-liability-expense">💸 Chi phí phát sinh mỗi tháng (lãi vay, phí dịch vụ...)</label>
+                    <input type="text" id="input-liability-expense" placeholder="Ví dụ: 1000000" inputmode="numeric">
+                    <span class="form-hint" id="liability-expense-preview"></span>
+                </div>
+
+                <!-- Expense Category -->
+                <div class="form-group" id="group-category-expense">
+                    <label>🏷️ Phân loại danh mục chi tiêu</label>
+                    <div class="category-grid" id="cat-grid-expense">
+                        <label class="category-chip">
+                            <input type="radio" name="category_expense" value="Ăn uống" checked>
+                            <span>🍜 Ăn uống</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_expense" value="Học tập">
+                            <span>📚 Học tập</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_expense" value="Giải trí">
+                            <span>🎮 Giải trí</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_expense" value="Đi lại">
+                            <span>🚗 Đi lại</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_expense" value="Sức khỏe">
+                            <span>💊 Sức khỏe</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_expense" value="Khác">
+                            <span>📦 Khác</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Income Category -->
+                <div class="form-group hidden" id="group-category-income">
+                    <label>🏷️ Phân loại danh mục thu nhập</label>
+                    <div class="category-grid" id="cat-grid-income">
+                        <label class="category-chip">
+                            <input type="radio" name="category_income" value="Lương" checked>
+                            <span>💼 Lương</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_income" value="Thưởng">
+                            <span>🎁 Thưởng</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_income" value="Freelance">
+                            <span>💻 Freelance</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_income" value="Đầu tư">
+                            <span>📈 Đầu tư</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_income" value="Khác">
+                            <span>📦 Khác</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Asset Category -->
+                <div class="form-group hidden" id="group-category-asset">
+                    <label>🏷️ Phân loại danh mục tài sản</label>
+                    <div class="category-grid" id="cat-grid-asset">
+                        <label class="category-chip">
+                            <input type="radio" name="category_asset" value="Bất động sản" checked>
+                            <span>🏠 Bất động sản</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_asset" value="Tiết kiệm">
+                            <span>🏦 Tiết kiệm</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_asset" value="Cổ phiếu">
+                            <span>📈 Cổ phiếu</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_asset" value="Vàng">
+                            <span>🪙 Vàng</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_asset" value="Khác">
+                            <span>📦 Khác</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Liability Category -->
+                <div class="form-group hidden" id="group-category-liability">
+                    <label>🏷️ Phân loại danh mục tiêu sản</label>
+                    <div class="category-grid" id="cat-grid-liability">
+                        <label class="category-chip">
+                            <input type="radio" name="category_liability" value="Vay mua nhà" checked>
+                            <span>🏠 Vay mua nhà</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_liability" value="Vay mua xe">
+                            <span>🚗 Vay mua xe</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_liability" value="Thẻ tín dụng">
+                            <span>💳 Thẻ tín dụng</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_liability" value="Nợ tiêu dùng">
+                            <span>💸 Nợ tiêu dùng</span>
+                        </label>
+                        <label class="category-chip">
+                            <input type="radio" name="category_liability" value="Khác">
+                            <span>📦 Khác</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn--ghost" id="btn-cancel">Hủy bỏ</button>
+                    <button type="submit" class="btn btn--primary" id="btn-submit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        Lưu thông tin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== DELETE CONFIRM MODAL ===== -->
+    <div class="modal-overlay" id="delete-overlay">
+        <div class="modal modal--delete" id="modal-delete" role="alertdialog" aria-labelledby="delete-title">
+            <div class="modal__header modal__header--danger">
+                <h2 class="modal__title" id="delete-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                    Xác nhận xóa
+                </h2>
+                <button class="modal__close" id="delete-close" type="button" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="delete-body">
+                <p class="delete-warning">⚠️ Bạn có chắc chắn muốn xóa khoản chi tiêu này?</p>
+                <div class="delete-info" id="delete-info"></div>
+                <p class="delete-note">Thao tác này không thể hoàn tác.</p>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn--ghost" id="btn-delete-cancel">Giữ lại</button>
+                <button type="button" class="btn btn--danger" id="btn-delete-confirm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                    Xóa vĩnh viễn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST NOTIFICATION ===== -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+    const CAT_COLOR = { 
+        "Ăn uống":"#ff6b6b","Học tập":"#6c5ce7","Giải trí":"#fdcb6e","Đi lại":"#00cec9","Sức khỏe":"#55efc4","Khác":"#a29bfe",
+        "Lương":"#2ecc71","Thưởng":"#f1c40f","Freelance":"#9b59b6","Đầu tư":"#1abc9c",
+        "Bất động sản":"#e67e22","Tiết kiệm":"#3498db","Cổ phiếu":"#e74c3c","Vàng":"#f39c12",
+        "Vay mua nhà":"#e17055","Vay mua xe":"#fd79a8","Thẻ tín dụng":"#e84393","Nợ tiêu dùng":"#d63031"
+    };
+    const CAT_EMOJI = { 
+        "Ăn uống":"🍜","Học tập":"📚","Giải trí":"🎮","Đi lại":"🚗","Sức khỏe":"💊","Khác":"📦",
+        "Lương":"💼","Thưởng":"🎁","Freelance":"💻","Đầu tư":"📈",
+        "Bất động sản":"🏠","Tiết kiệm":"🏦","Cổ phiếu":"📈","Vàng":"🪙",
+        "Vay mua nhà":"🏠","Vay mua xe":"🚗","Thẻ tín dụng":"💳","Nợ tiêu dùng":"💸"
+    };
+
+    let expenses = [], incomes = [], assets = [], liabilities = [];
+    let deleteTargetId = null, deleteTargetType = "expense";
+    let activeAddType = "expense";
+    let currentTotalIncomeCombined = 0, currentTotalExpenseCombined = 0;
+
+    // Chart instances
+    let chartInstance = null, incomeChartInstance = null, assetChartInstance = null, liabilityChartInstance = null, cashflowChartInstance = null;
+    let currentSort = { key: "date", order: "desc" };
+
+    const $ = id => document.getElementById(id);
+    const $totalMonth = $("total-month"), $totalCount = $("total-count"),
+          $totalToday = $("total-today"), $totalAvg = $("total-avg"),
+          $tableBody = $("expense-tbody"), $tableCountBadge = $("table-count-badge"),
+          $tableTotal = $("table-total"), $emptyState = $("empty-state"),
+          $headerDate = $("header-date"), $chartLegend = $("chart-legend"),
+          $modalOverlay = $("modal-overlay"), $expenseForm = $("expense-form"),
+          $inputDate = $("input-date"), $inputDesc = $("input-desc"),
+          $inputAmount = $("input-amount"), $descHint = $("desc-hint"),
+          $amountPreview = $("amount-preview"), $deleteOverlay = $("delete-overlay"),
+          $deleteInfo = $("delete-info"), $filterCategory = $("filter-category"),
+          $filterMonth = $("filter-month"), $toastContainer = $("toast-container");
+
+    // ── Helpers ──────────────────────────────────────────
+    const fmtCur  = n => new Intl.NumberFormat("vi-VN").format(n) + " VNĐ";
+    const toISO   = s => s?.includes("/") ? s.split("/").reverse().join("-") : (s || "");
+    const toPyFmt = s => { const [y,m,d]=s.split("-"); return `${d}/${m}/${y}`; };
+    const fmtDate = s => s?.includes("/") ? s : toPyFmt(s);
+    const todayISO = () => new Date().toISOString().slice(0,10);
+    const monthISO = () => new Date().toISOString().slice(0,7);
+    const esc = s => s.replace(/[&<>"']/g, c=>({'&':"&amp;",'<':"&lt;",'>':"&gt;",'"':"&quot;","'":'&#039;'}[c]));
+
+    function animateValue(el, v) {
+        if (!el) return;
+        if (el.textContent === v) return;
+        Object.assign(el.style, {transition:"none",opacity:"0.3",transform:"translateY(4px)"});
+        requestAnimationFrame(() => {
+            el.textContent = v;
+            Object.assign(el.style, {transition:"opacity .3s ease,transform .3s ease",opacity:"1",transform:"translateY(0)"});
+        });
+    }
+
+    // ── API ──────────────────────────────────────────────
+    const apiGet = async () => { const r = await fetch("/api/financials"); if(!r.ok) throw Error("Lỗi server"); return r.json(); };
+    const apiAdd = async (type, d) => {
+        const r = await fetch(`/api/${type}s`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
+        const j = await r.json(); if(!r.ok) throw Error(j.error||"Lỗi server"); return j;
+    };
+    const apiDel = async (type, id) => {
+        const r = await fetch(`/api/${type}s/${id}`, {method:"DELETE"});
+        const j = await r.json(); if(!r.ok) throw Error(j.error||"Lỗi server"); return j;
+    };
+
+    // ── Tab Switching ──────────────────────────────────────
+    const pageTabs = document.querySelectorAll(".app-tabs .tab-btn");
+    pageTabs.forEach(btn => {
+        btn.addEventListener("click", () => {
+            pageTabs.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const targetTab = btn.dataset.tab;
+            
+            document.querySelectorAll(".tab-content").forEach(tc => tc.classList.remove("active"));
+            document.getElementById(`tab-${targetTab}`).classList.add("active");
+            refreshAll();
+        });
+    });
+
+    // ── Modal Type Tabs ────────────────────────────────────
+    const modalTypeTabs = document.querySelectorAll("#modal-type-tabs .modal-tab");
+    modalTypeTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            modalTypeTabs.forEach(t => t.classList.remove("active"));
+            tab.classList.add("active");
+            activeAddType = tab.dataset.type;
+
+            // Hide/Show grids & special inputs
+            $("group-category-expense").classList.add("hidden");
+            $("group-category-income").classList.add("hidden");
+            $("group-category-asset").classList.add("hidden");
+            $("group-category-liability").classList.add("hidden");
+            $("group-income-type").classList.add("hidden");
+            $("group-passive-income").classList.add("hidden");
+            $("group-liability-expense").classList.add("hidden");
+
+            if (activeAddType === "expense") {
+                $("label-date").textContent = "📅 Ngày chi tiêu";
+                $("label-desc").textContent = "📝 Nội dung chi tiêu";
+                $("label-amount").textContent = "💰 Số tiền (VNĐ)";
+                $("group-category-expense").classList.remove("hidden");
+            } else if (activeAddType === "income") {
+                $("label-date").textContent = "📅 Ngày nhận";
+                $("label-desc").textContent = "📝 Nội dung thu nhập";
+                $("label-amount").textContent = "💰 Số tiền nhận (VNĐ)";
+                $("group-category-income").classList.remove("hidden");
+                $("group-income-type").classList.remove("hidden");
+            } else if (activeAddType === "asset") {
+                $("label-date").textContent = "📅 Ngày sở hữu";
+                $("label-desc").textContent = "📝 Tên tài sản";
+                $("label-amount").textContent = "💰 Giá trị tài sản (VNĐ)";
+                $("group-category-asset").classList.remove("hidden");
+                $("group-passive-income").classList.remove("hidden");
+            } else if (activeAddType === "liability") {
+                $("label-date").textContent = "📅 Ngày vay";
+                $("label-desc").textContent = "📝 Tên tiêu sản";
+                $("label-amount").textContent = "💰 Giá trị tiêu sản (VNĐ)";
+                $("group-category-liability").classList.remove("hidden");
+                $("group-liability-expense").classList.remove("hidden");
+            }
+        });
+    });
+
+    // ── Helper Virtual Synthesizers ────────────────────────
+    function getExpensesWithLiabilities() {
+        let list = [...expenses];
+        for (const l of liabilities) {
+            if (l.expense_generated && l.expense_generated > 0) {
+                list.push({
+                    id: `virtual-lia-${l.id}`,
+                    date: l.date,
+                    description: `[Từ Tiêu Sản] ${l.description}`,
+                    amount: l.expense_generated,
+                    category: l.category,
+                    isVirtual: true,
+                    sourceId: l.id
+                });
+            }
+        }
+        return list;
+    }
+
+    function getIncomesWithAssets() {
+        let list = [...incomes];
+        for (const a of assets) {
+            if (a.passive_income && a.passive_income > 0) {
+                list.push({
+                    id: `virtual-ast-${a.id}`,
+                    date: a.date,
+                    description: `[Từ Tài Sản] ${a.description}`,
+                    amount: a.passive_income,
+                    category: a.category,
+                    type: "passive",
+                    isVirtual: true,
+                    sourceId: a.id
+                });
+            }
+        }
+        return list;
+    }
+
+    // ── Cards ─────────────────────────────────────────────
+    function updateCards() {
+        const curMonth = monthISO();
+        const curToday = todayISO();
+        
+        // 1. Calculate Expenses
+        const combinedExpenses = getExpensesWithLiabilities();
+        let expMonthTotal = 0, expTodayTotal = 0;
+        let realExpMonthTotal = 0;
+        const expDays = new Set();
+        for (const e of combinedExpenses) {
+            const iso = toISO(e.date);
+            if (iso.startsWith(curMonth)) { 
+                expMonthTotal += e.amount;
+                if (!e.isVirtual) realExpMonthTotal += e.amount;
+                expDays.add(iso); 
+            }
+            if (iso === curToday) expTodayTotal += e.amount;
+        }
+
+        // 2. Calculate Incomes
+        const combinedIncomes = getIncomesWithAssets();
+        let incMonthTotal = 0, incPassiveTotal = 0;
+        let realIncMonthTotal = 0;
+        for (const i of combinedIncomes) {
+            const iso = toISO(i.date);
+            if (iso.startsWith(curMonth)) {
+                incMonthTotal += i.amount;
+                if (!i.isVirtual) realIncMonthTotal += i.amount;
+                if (i.type === "passive") incPassiveTotal += i.amount;
+            }
+        }
+
+        // 3. Calculate Assets (Only count assets acquired in or before curMonth)
+        let assetValueTotal = 0, assetPassiveTotal = 0;
+        for (const a of assets) {
+            const assetMonth = toISO(a.date).slice(0, 7);
+            if (assetMonth <= curMonth) {
+                assetValueTotal += a.amount;
+                assetPassiveTotal += (a.passive_income || 0);
+            }
+        }
+
+        // 4. Calculate Liabilities (Only count liabilities acquired in or before curMonth)
+        let liabilityValueTotal = 0, liabilityExpenseTotal = 0;
+        for (const l of liabilities) {
+            const liaMonth = toISO(l.date).slice(0, 7);
+            if (liaMonth <= curMonth) {
+                liabilityValueTotal += l.amount;
+                liabilityExpenseTotal += (l.expense_generated || 0);
+            }
+        }
+
+        const netWorth = assetValueTotal - liabilityValueTotal;
+        
+        // Global variables for comparison chart
+        currentTotalIncomeCombined = realIncMonthTotal + assetPassiveTotal;
+        currentTotalExpenseCombined = realExpMonthTotal + liabilityExpenseTotal;
+        
+        const netCashFlow = currentTotalIncomeCombined - currentTotalExpenseCombined;
+
+        // --- Render values to Dashboard ---
+        animateValue($("dash-net-worth"), fmtCur(netWorth));
+        animateValue($("dash-total-assets"), fmtCur(assetValueTotal));
+        animateValue($("dash-total-liabilities"), fmtCur(liabilityValueTotal));
+        animateValue($("dash-net-cashflow"), fmtCur(netCashFlow));
+        
+        const cfCard = $("card-dash-cashflow");
+        if (cfCard) {
+            if (netCashFlow >= 0) {
+                cfCard.style.borderColor = "var(--accent-success)";
+                $("dash-net-cashflow").style.color = "var(--accent-success)";
+            } else {
+                cfCard.style.borderColor = "var(--accent-danger)";
+                $("dash-net-cashflow").style.color = "var(--accent-danger)";
+            }
+        }
+        
+        animateValue($("dash-total-income"), fmtCur(realIncMonthTotal));
+        animateValue($("dash-total-expense"), fmtCur(realExpMonthTotal));
+        animateValue($("dash-passive-income"), fmtCur(assetPassiveTotal));
+
+        // Financial freedom index
+        const freedomRatio = currentTotalExpenseCombined > 0 ? Math.round((assetPassiveTotal / currentTotalExpenseCombined) * 100) : 0;
+        animateValue($("dash-freedom-ratio"), `${freedomRatio}%`);
+        const freedomCard = $("card-freedom");
+        if (freedomCard) {
+            if (freedomRatio >= 100) {
+                freedomCard.classList.add("achieved");
+                $("dash-freedom-ratio").style.color = "var(--accent-success)";
+            } else {
+                freedomCard.classList.remove("achieved");
+                $("dash-freedom-ratio").style.color = "";
+            }
+        }
+
+        // Balance sheet report panel
+        animateValue($("bs-total-assets"), fmtCur(assetValueTotal));
+        animateValue($("bs-total-liabilities"), fmtCur(liabilityValueTotal));
+        animateValue($("bs-net-worth"), fmtCur(netWorth));
+        animateValue($("bs-total-income-month"), fmtCur(realIncMonthTotal));
+        animateValue($("bs-total-income-passive"), fmtCur(assetPassiveTotal));
+        animateValue($("bs-total-expense-month"), fmtCur(realExpMonthTotal));
+        animateValue($("bs-total-expense-liability"), fmtCur(liabilityExpenseTotal));
+        animateValue($("bs-net-cashflow"), fmtCur(netCashFlow));
+        const bsCf = $("bs-net-cashflow");
+        if (bsCf) {
+            bsCf.className = netCashFlow >= 0 ? "details-row__value details-row__value--success" : "details-row__value details-row__value--danger";
+        }
+
+        // --- Render values to Expenses View ---
+        animateValue($totalMonth, fmtCur(realExpMonthTotal));
+        animateValue($totalCount, combinedExpenses.length.toString());
+        animateValue($totalToday, fmtCur(expTodayTotal));
+        animateValue($totalAvg, fmtCur(expDays.size > 0 ? Math.round(realExpMonthTotal / expDays.size) : 0));
+
+        // --- Render values to Incomes View ---
+        animateValue($("inc-total-month"), fmtCur(realIncMonthTotal));
+        animateValue($("inc-total-passive"), fmtCur(assetPassiveTotal));
+        animateValue($("inc-total-count"), combinedIncomes.length.toString());
+        animateValue($("inc-total"), fmtCur(realIncMonthTotal));
+
+        // --- Render values to Assets View ---
+        animateValue($("ast-total-value"), fmtCur(assetValueTotal));
+        animateValue($("ast-passive-income"), fmtCur(assetPassiveTotal));
+        animateValue($("ast-total-count"), assets.length.toString());
+        animateValue($("ast-total"), fmtCur(assetValueTotal));
+
+        // --- Render values to Liabilities View ---
+        animateValue($("lia-total-value"), fmtCur(liabilityValueTotal));
+        animateValue($("lia-expense-generated"), fmtCur(liabilityExpenseTotal));
+        animateValue($("lia-total-count"), liabilities.length.toString());
+        animateValue($("lia-total"), fmtCur(liabilityValueTotal));
+    }
+
+    // ── General Sorting & Filtering ─────────────────────────
+    function filteredList(arr) {
+        let f = [...arr];
+        const cat = $filterCategory.value;
+        const mon = $filterMonth.value;
+        
+        // Filter by category (Only applicable for expenses view)
+        if (arr === expenses && cat !== "all") {
+            f = f.filter(e => e.category === cat);
+        }
+        
+        // Filter by month
+        if (mon) {
+            f = f.filter(e => toISO(e.date).startsWith(mon));
+        }
+        
+        f.sort((a, b) => {
+            let res = 0;
+            if (currentSort.key === "date") {
+                res = toISO(a.date).localeCompare(toISO(b.date));
+            } else if (currentSort.key === "amount") {
+                res = a.amount - b.amount;
+            } else if (currentSort.key === "description") {
+                res = a.description.localeCompare(b.description, "vi");
+            } else if (currentSort.key === "category") {
+                res = a.category.localeCompare(b.category, "vi");
+            }
+            return currentSort.order === "asc" ? res : -res;
+        });
+        return f;
+    }
+
+    function updateSortHeaders() {
+        document.querySelectorAll("th.sortable").forEach(th => {
+            const key = th.dataset.sort;
+            const icon = th.querySelector(".sort-icon");
+            if (key === currentSort.key) {
+                th.classList.add("active-sort");
+                icon.textContent = currentSort.order === "asc" ? " ▲" : " ▼";
+            } else {
+                th.classList.remove("active-sort");
+                icon.textContent = " ⇅";
+            }
+        });
+    }
+
+    // ── Table ─────────────────────────────────────────────
+    function renderTable() {
+        updateSortHeaders();
+        
+        // 1. Render Expenses Table
+        const fExp = filteredList(getExpensesWithLiabilities());
+        $tableBody.innerHTML = "";
+        const expThead = $tableBody.parentElement.querySelector("thead");
+        if (!fExp.length) {
+            $emptyState.style.display = "flex";
+            if (expThead) expThead.style.display = "none";
+            $tableCountBadge.textContent = "0 khoản";
+            $tableTotal.textContent = "0 VNĐ";
+        } else {
+            $emptyState.style.display = "none";
+            if (expThead) expThead.style.display = "";
+            let total = 0;
+            fExp.forEach((e, i) => {
+                total += e.amount;
+                const tr = document.createElement("tr"); tr.dataset.id = e.id;
+                let actionBtn = `<button class="btn-delete-row" data-type="expense" data-id="${e.id}" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>`;
+                if (e.isVirtual) {
+                    actionBtn = `<span style="cursor: help; opacity: 0.65; font-size: 1.1rem; display: inline-block; padding: 4px;" title="Tự động tạo từ tiêu sản, không thể xóa trực tiếp">🔒</span>`;
+                }
+                tr.innerHTML = `<td class="td-stt">${i+1}</td><td class="td-date">${fmtDate(e.date)}</td>
+                    <td class="td-desc" title="${esc(e.description)}">${esc(e.description)}</td>
+                    <td class="td-amount">-${fmtCur(e.amount)}</td>
+                    <td class="td-cat"><span class="category-tag" data-cat="${esc(e.category)}">${CAT_EMOJI[e.category]||"📦"} ${esc(e.category)}</span></td>
+                    <td>${actionBtn}</td>`;
+                $tableBody.appendChild(tr);
+            });
+            $tableCountBadge.textContent = `${fExp.length} khoản`;
+            $tableTotal.textContent = fmtCur(total);
+        }
+
+        // 2. Render Incomes Table
+        const fInc = filteredList(getIncomesWithAssets());
+        const incTbody = $("income-tbody");
+        const incEmpty = $("inc-empty-state");
+        const incThead = incTbody.parentElement.querySelector("thead");
+        incTbody.innerHTML = "";
+        if (!fInc.length) {
+            incEmpty.style.display = "flex";
+            if (incThead) incThead.style.display = "none";
+            $("inc-count-badge").textContent = "0 khoản";
+            $("inc-total").textContent = "0 VNĐ";
+        } else {
+            incEmpty.style.display = "none";
+            if (incThead) incThead.style.display = "";
+            let total = 0;
+            fInc.forEach((item, i) => {
+                total += item.amount;
+                const tr = document.createElement("tr"); tr.dataset.id = item.id;
+                const typeLabel = item.type === "passive" ? "🏖️ Bị động" : "💼 Chủ động";
+                let actionBtn = `<button class="btn-delete-row" data-type="income" data-id="${item.id}" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>`;
+                if (item.isVirtual) {
+                    actionBtn = `<span style="cursor: help; opacity: 0.65; font-size: 1.1rem; display: inline-block; padding: 4px;" title="Tự động tạo từ tài sản, không thể xóa trực tiếp">🔒</span>`;
+                }
+                tr.innerHTML = `<td class="td-stt">${i+1}</td><td class="td-date">${fmtDate(item.date)}</td>
+                    <td class="td-desc" title="${esc(item.description)}">${esc(item.description)}</td>
+                    <td class="td-amount" style="color: var(--accent-success)">+${fmtCur(item.amount)}</td>
+                    <td class="td-cat"><span class="category-tag" data-cat="${esc(item.category)}">${CAT_EMOJI[item.category]||"📦"} ${esc(item.category)}</span></td>
+                    <td><span class="income-type-tag" data-type="${item.type}">${typeLabel}</span></td>
+                    <td>${actionBtn}</td>`;
+                incTbody.appendChild(tr);
+            });
+            $("inc-count-badge").textContent = `${fInc.length} khoản`;
+            $("inc-total").textContent = fmtCur(total);
+        }
+
+        // 3. Render Assets Table
+        const fAst = filteredList(assets);
+        const astTbody = $("asset-tbody");
+        const astEmpty = $("ast-empty-state");
+        const astThead = astTbody.parentElement.querySelector("thead");
+        astTbody.innerHTML = "";
+        if (!fAst.length) {
+            astEmpty.style.display = "flex";
+            if (astThead) astThead.style.display = "none";
+            $("ast-count-badge").textContent = "0 tài sản";
+            $("ast-total").textContent = "0 VNĐ";
+        } else {
+            astEmpty.style.display = "none";
+            if (astThead) astThead.style.display = "";
+            let total = 0;
+            fAst.forEach((item, i) => {
+                total += item.amount;
+                const tr = document.createElement("tr"); tr.dataset.id = item.id;
+                tr.innerHTML = `<td class="td-stt">${i+1}</td><td class="td-date">${fmtDate(item.date)}</td>
+                    <td class="td-desc" title="${esc(item.description)}">${esc(item.description)}</td>
+                    <td class="td-amount" style="color: var(--accent-warning)">${fmtCur(item.amount)}</td>
+                    <td class="td-cat"><span class="category-tag" data-cat="${esc(item.category)}">${CAT_EMOJI[item.category]||"📦"} ${esc(item.category)}</span></td>
+                    <td style="color: var(--accent-success); font-weight: 600;">+${fmtCur(item.passive_income || 0)}</td>
+                    <td><button class="btn-delete-row" data-type="asset" data-id="${item.id}" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button></td>`;
+                astTbody.appendChild(tr);
+            });
+            $("ast-count-badge").textContent = `${fAst.length} tài sản`;
+            $("ast-total").textContent = fmtCur(total);
+        }
+
+        // 4. Render Liabilities Table
+        const fLia = filteredList(liabilities);
+        const liaTbody = $("liability-tbody");
+        const liaEmpty = $("lia-empty-state");
+        const liaThead = liaTbody.parentElement.querySelector("thead");
+        liaTbody.innerHTML = "";
+        if (!fLia.length) {
+            liaEmpty.style.display = "flex";
+            if (liaThead) liaThead.style.display = "none";
+            $("lia-count-badge").textContent = "0 tiêu sản";
+            $("lia-total").textContent = "0 VNĐ";
+        } else {
+            liaEmpty.style.display = "none";
+            if (liaThead) liaThead.style.display = "";
+            let total = 0;
+            fLia.forEach((item, i) => {
+                total += item.amount;
+                const tr = document.createElement("tr"); tr.dataset.id = item.id;
+                tr.innerHTML = `<td class="td-stt">${i+1}</td><td class="td-date">${fmtDate(item.date)}</td>
+                    <td class="td-desc" title="${esc(item.description)}">${esc(item.description)}</td>
+                    <td class="td-amount" style="color: var(--accent-danger)">${fmtCur(item.amount)}</td>
+                    <td class="td-cat"><span class="category-tag" data-cat="${esc(item.category)}">${CAT_EMOJI[item.category]||"📦"} ${esc(item.category)}</span></td>
+                    <td style="color: var(--accent-danger); font-weight: 600;">-${fmtCur(item.expense_generated || 0)}</td>
+                    <td><button class="btn-delete-row" data-type="liability" data-id="${item.id}" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button></td>`;
+                liaTbody.appendChild(tr);
+            });
+            $("lia-count-badge").textContent = `${fLia.length} tiêu sản`;
+            $("lia-total").textContent = fmtCur(total);
+        }
+    }
+
+    // ── Charts ────────────────────────────────────────────
+    function renderAllCharts() {
+        // 1. Expense Chart
+        const expTotals = {};
+        for (const e of getExpensesWithLiabilities()) expTotals[e.category] = (expTotals[e.category] || 0) + e.amount;
+        renderDoughnutChart("category-chart", "chart-legend", expTotals, chartInstance, inst => chartInstance = inst);
+
+        // 2. Income Chart
+        const incTotals = {};
+        for (const i of getIncomesWithAssets()) incTotals[i.category] = (incTotals[i.category] || 0) + i.amount;
+        renderDoughnutChart("income-chart", "inc-chart-legend", incTotals, incomeChartInstance, inst => incomeChartInstance = inst);
+
+        // 3. Asset Chart
+        const astTotals = {};
+        for (const a of assets) astTotals[a.category] = (astTotals[a.category] || 0) + a.amount;
+        renderDoughnutChart("asset-chart", "ast-chart-legend", astTotals, assetChartInstance, inst => assetChartInstance = inst);
+
+        // 4. Liability Chart
+        const liaTotals = {};
+        for (const l of liabilities) liaTotals[l.category] = (liaTotals[l.category] || 0) + l.amount;
+        renderDoughnutChart("liability-chart", "lia-chart-legend", liaTotals, liabilityChartInstance, inst => liabilityChartInstance = inst);
+
+        // 5. Cashflow Comparison Chart
+        renderCashFlowChart();
+    }
+
+    function renderDoughnutChart(canvasId, legendId, totals, chartVar, setChartVar) {
+        const el = $(canvasId);
+        const leg = $(legendId);
+        if (!el || !leg) return;
+
+        const entries = Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+        if (!entries.length) {
+            if (chartVar) { chartVar.destroy(); setChartVar(null); }
+            leg.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:1rem;">Chưa có dữ liệu</p>';
+            return;
+        }
+
+        const labels = entries.map(e => e[0]);
+        const data = entries.map(e => e[1]);
+        const colors = labels.map(l => CAT_COLOR[l] || "#a29bfe");
+        const total = data.reduce((s, v) => s + v, 0);
+        const ctx = el.getContext("2d");
+
+        if (chartVar) {
+            Object.assign(chartVar.data, { labels });
+            chartVar.data.datasets[0].data = data;
+            chartVar.data.datasets[0].backgroundColor = colors;
+            chartVar.update("active");
+        } else {
+            const inst = new Chart(ctx, {
+                type: "doughnut",
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: colors,
+                        borderColor: "rgba(10,14,26,.8)",
+                        borderWidth: 3,
+                        hoverBorderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "65%",
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: "rgba(16,22,40,.95)",
+                            titleFont: { family: "'Inter',sans-serif", weight: 600 },
+                            bodyFont: { family: "'Inter',sans-serif" },
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: true,
+                            callbacks: { label: c => ` ${fmtCur(c.raw)}  (${((c.raw/total)*100).toFixed(1)}%)` }
+                        }
+                    },
+                    animation: { animateRotate: true, animateScale: true, duration: 800, easing: "easeOutQuart" }
+                }
+            });
+            setChartVar(inst);
+        }
+
+        leg.innerHTML = entries.map(([cat, val]) => {
+            const pct = ((val / total) * 100).toFixed(1);
+            const color = CAT_COLOR[cat] || "#a29bfe";
+            return `<div class="legend-item"><div class="legend-item__left">
+                <span class="legend-dot" style="background:${color}"></span>
+                <span class="legend-item__name">${CAT_EMOJI[cat] || "📦"} ${cat}</span></div>
+                <div><span class="legend-item__value">${fmtCur(val)}</span><span class="legend-item__pct">${pct}%</span></div></div>`;
+        }).join("");
+    }
+
+    function renderCashFlowChart() {
+        const el = $("cashflow-comparison-chart");
+        if (!el) return;
+        const ctx = el.getContext("2d");
+        
+        const totalInc = currentTotalIncomeCombined;
+        const totalExp = currentTotalExpenseCombined;
+
+        const data = [totalInc, totalExp];
+        const labels = ["Tổng Thu Nhập", "Tổng Chi Tiêu"];
+        const colors = ["#00b894", "#ff6b6b"];
+
+        if (cashflowChartInstance) {
+            cashflowChartInstance.data.datasets[0].data = data;
+            cashflowChartInstance.update("active");
+        } else {
+            cashflowChartInstance = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: colors,
+                        borderColor: "rgba(10,14,26,.8)",
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            grid: { color: "rgba(255, 255, 255, 0.05)" },
+                            ticks: { color: "rgba(232, 234, 246, 0.6)", font: { family: "'Inter',sans-serif" } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: "rgba(232, 234, 246, 0.6)", font: { family: "'Inter',sans-serif", weight: 600 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: "rgba(16,22,40,.95)",
+                            titleFont: { family: "'Inter',sans-serif", weight: 600 },
+                            bodyFont: { family: "'Inter',sans-serif" },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: { label: c => ` ${fmtCur(c.raw)}` }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // ── Modals ────────────────────────────────────────────
+    function openAddModal() {
+        $inputDate.value = $inputDesc.value = $inputAmount.value = "";
+        $("input-passive-income").value = "";
+        $("input-liability-expense").value = "";
+        $inputDate.value = todayISO();
+        $descHint.textContent = "0/100 ký tự";
+        $amountPreview.textContent = "";
+        $("passive-income-preview").textContent = "";
+        $("liability-expense-preview").textContent = "";
+
+        const expModalTab = document.querySelector('.modal-tab[data-type="expense"]');
+        if (expModalTab) expModalTab.click();
+
+        $modalOverlay.classList.add("active");
+        setTimeout(() => $inputDesc.focus(), 300);
+    }
+    const closeAddModal = () => $modalOverlay.classList.remove("active");
+
+    function openDeleteModal(type, id) {
+        deleteTargetType = type;
+        deleteTargetId = id;
+        
+        let item = null;
+        if (type === "expense") item = expenses.find(x => x.id === id);
+        else if (type === "income") item = incomes.find(x => x.id === id);
+        else if (type === "asset") item = assets.find(x => x.id === id);
+        else if (type === "liability") item = liabilities.find(x => x.id === id);
+        
+        if (!item) return;
+
+        $deleteInfo.innerHTML = `
+            <div class="delete-info-row"><span class="delete-info-label">Ngày:</span><span class="delete-info-value">${fmtDate(item.date)}</span></div>
+            <div class="delete-info-row"><span class="delete-info-label">Nội dung:</span><span class="delete-info-value">${esc(item.description)}</span></div>
+            <div class="delete-info-row"><span class="delete-info-label">Số tiền:</span><span class="delete-info-value" style="color:var(--accent-danger)">${fmtCur(item.amount)}</span></div>
+            <div class="delete-info-row"><span class="delete-info-label">Danh mục:</span><span class="delete-info-value">${esc(item.category)}</span></div>`;
+        $deleteOverlay.classList.add("active");
+    }
+    const closeDeleteModal = () => { $deleteOverlay.classList.remove("active"); deleteTargetId = null; };
+
+    // ── Toast ─────────────────────────────────────────────
+    function showToast(type, title, msg) {
+        const ICONS = {
+            success:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',
+            error:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+            info:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+        };
+        const t = document.createElement("div"); t.className = `toast toast--${type}`;
+        t.innerHTML = `<div class="toast__icon">${ICONS[type]||ICONS.info}</div><div class="toast__text"><div class="toast__title">${title}</div><div class="toast__message">${msg}</div></div>`;
+        $toastContainer.appendChild(t);
+        setTimeout(()=>{ t.classList.add("toast--removing"); t.addEventListener("animationend",()=>t.remove()); }, 3500);
+    }
+
+    const refreshAll = () => { updateCards(); renderTable(); renderAllCharts(); };
+
+    // ── Events ────────────────────────────────────────────
+    $("btn-add-global").addEventListener("click", openAddModal);
+    $("modal-close").addEventListener("click", closeAddModal);
+    $("btn-cancel").addEventListener("click", closeAddModal);
+    $modalOverlay.addEventListener("click", e=>{ if(e.target===$modalOverlay) closeAddModal(); });
+
+    $("delete-close").addEventListener("click", closeDeleteModal);
+    $("btn-delete-cancel").addEventListener("click", closeDeleteModal);
+    $deleteOverlay.addEventListener("click", e=>{ if(e.target===$deleteOverlay) closeDeleteModal(); });
+
+    document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeAddModal(); closeDeleteModal(); } });
+
+    $inputDesc.addEventListener("input", ()=>{ $descHint.textContent=`${$inputDesc.value.length}/100 ký tự`; });
+    $inputAmount.addEventListener("input", ()=>{
+        const v=parseInt($inputAmount.value.replace(/\D/g,""));
+        $amountPreview.textContent = v>0 ? `= ${fmtCur(v)}` : "";
+        $amountPreview.className = v>0 ? "form-hint form-hint--amount" : "form-hint";
+    });
+
+    $("input-passive-income").addEventListener("input", () => {
+        const v = parseInt($("input-passive-income").value.replace(/\D/g,""));
+        $("passive-income-preview").textContent = v>0 ? `= ${fmtCur(v)}` : "";
+        $("passive-income-preview").className = v>0 ? "form-hint form-hint--amount" : "form-hint";
+    });
+
+    $("input-liability-expense").addEventListener("input", () => {
+        const v = parseInt($("input-liability-expense").value.replace(/\D/g,""));
+        $("liability-expense-preview").textContent = v>0 ? `= ${fmtCur(v)}` : "";
+        $("liability-expense-preview").className = v>0 ? "form-hint form-hint--amount" : "form-hint";
+    });
+
+    $expenseForm.addEventListener("submit", async e=>{
+        e.preventDefault();
+        const date=$inputDate.value, desc=$inputDesc.value.trim(),
+              amount=parseInt($inputAmount.value.replace(/\D/g,""));
+              
+        if (!date) { showToast("error","Lỗi","Vui lòng chọn ngày!"); return; }
+        if (!desc) { showToast("error","Lỗi","Vui lòng nhập nội dung!"); return; }
+        if (!amount||amount<=0) { showToast("error","Lỗi","Số tiền phải lớn hơn 0!"); return; }
+
+        let payload = {
+            date: toPyFmt(date),
+            description: desc,
+            amount: amount
+        };
+
+        if (activeAddType === "expense") {
+            payload.category = document.querySelector('#cat-grid-expense input[type="radio"]:checked')?.value || "Khác";
+        } else if (activeAddType === "income") {
+            payload.category = document.querySelector('#cat-grid-income input[type="radio"]:checked')?.value || "Khác";
+            payload.type = document.querySelector('#group-income-type input[type="radio"]:checked')?.value || "active";
+        } else if (activeAddType === "asset") {
+            payload.category = document.querySelector('#cat-grid-asset input[type="radio"]:checked')?.value || "Khác";
+            payload.passive_income = parseInt($("input-passive-income").value.replace(/\D/g,"")) || 0;
+        } else if (activeAddType === "liability") {
+            payload.category = document.querySelector('#cat-grid-liability input[type="radio"]:checked')?.value || "Khác";
+            payload.expense_generated = parseInt($("input-liability-expense").value.replace(/\D/g,"")) || 0;
+        }
+
+        try {
+            const res = await apiAdd(activeAddType, payload);
+            if (activeAddType === "expense") expenses.push(res);
+            else if (activeAddType === "income") incomes.push(res);
+            else if (activeAddType === "asset") assets.push(res);
+            else if (activeAddType === "liability") liabilities.push(res);
+
+            closeAddModal();
+            refreshAll();
+            showToast("success","Thêm thành công!",`${desc} — ${fmtCur(amount)}`);
+            
+            // Highlight added row
+            requestAnimationFrame(()=>{
+                const targetTbody = activeAddType === "expense" ? $tableBody : (activeAddType === "income" ? $("income-tbody") : (activeAddType === "asset" ? $("asset-tbody") : $("liability-tbody")));
+                const r=targetTbody.querySelector(`tr[data-id="${res.id}"]`);
+                if(r){r.classList.add("row-highlight");r.scrollIntoView({behavior:"smooth",block:"nearest"});}
+            });
+        } catch(err){ showToast("error","Lỗi server",err.message); }
+    });
+
+    document.addEventListener("click", e => {
+        const b = e.target.closest(".btn-delete-row");
+        if (b) {
+            openDeleteModal(b.dataset.type, b.dataset.id);
+        }
+    });
+
+    $("btn-delete-confirm").addEventListener("click", async ()=>{
+        if (!deleteTargetId || !deleteTargetType) return;
+        let list = null;
+        if (deleteTargetType === "expense") list = expenses;
+        else if (deleteTargetType === "income") list = incomes;
+        else if (deleteTargetType === "asset") list = assets;
+        else if (deleteTargetType === "liability") list = liabilities;
+        const item = list ? list.find(x=>x.id===deleteTargetId) : null;
+        try {
+            await apiDel(deleteTargetType, deleteTargetId);
+            if (deleteTargetType === "expense") expenses = expenses.filter(x=>x.id!==deleteTargetId);
+            else if (deleteTargetType === "income") incomes = incomes.filter(x=>x.id!==deleteTargetId);
+            else if (deleteTargetType === "asset") assets = assets.filter(x=>x.id!==deleteTargetId);
+            else if (deleteTargetType === "liability") liabilities = liabilities.filter(x=>x.id!==deleteTargetId);
+            closeDeleteModal(); refreshAll();
+            if(item) showToast("info","Đã xóa",`${item.description} — ${fmtCur(item.amount)}`);
+        } catch(err){ showToast("error","Lỗi server",err.message); }
+    });
+
+    $filterCategory.addEventListener("change", renderTable);
+    $filterMonth.addEventListener("change", renderTable);
+    $("btn-clear-filter").addEventListener("click", ()=>{
+        $filterCategory.value="all"; $filterMonth.value=""; renderTable();
+        showToast("info","Đã xóa bộ lọc","Hiển thị lại toàn bộ danh sách.");
+    });
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+        th.addEventListener("click", () => {
+            const key = th.dataset.sort;
+            if (currentSort.key === key) {
+                currentSort.order = currentSort.order === "asc" ? "desc" : "asc";
+            } else {
+                currentSort.key = key;
+                currentSort.order = "asc";
+            }
+            renderTable();
+        });
+    });
+
+    // ── Init ──────────────────────────────────────────────
+    (async ()=>{
+        $headerDate.textContent="📅 "+new Date().toLocaleDateString("vi-VN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+        $filterMonth.value=monthISO();
+        try {
+            const data = await apiGet();
+            expenses = data.expenses || [];
+            incomes = data.incomes || [];
+            assets = data.assets || [];
+            liabilities = data.liabilities || [];
+        }
+        catch {
+            showToast("error","Không thể kết nối","Chạy: python quan_ly_chi_tieu.py");
+            expenses = []; incomes = []; assets = []; liabilities = [];
+        }
+        refreshAll();
+    })();
+    </script>
+
+</body>
+</html>
+
+
