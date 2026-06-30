@@ -1,0 +1,189 @@
+{
+  "expenses": [
+    {
+      "date": "25/05/2026",
+      "description": "Mua vé xem phim rạp",
+      "amount": 90000,
+      "category": "Giải trí",
+      "id": "eb64e41e-729"
+    },
+    {
+      "date": "26/05/2026",
+      "description": "Đổ xăng xe máy",
+      "amount": 60000,
+      "category": "Đi lại",
+      "id": "e0c5cce9-0fa"
+    },
+    {
+      "date": "27/05/2026",
+      "description": "Mua vitamin C và thuốc bổ",
+      "amount": 220000,
+      "category": "Sức khỏe",
+      "id": "59bcd781-8d2"
+    },
+    {
+      "date": "27/05/2026",
+      "description": "Đi ăn sáng phở bò",
+      "amount": 45000,
+      "category": "Ăn uống",
+      "id": "f0e85343-2b8"
+    },
+    {
+      "date": "27/05/2026",
+      "description": "claude code pro",
+      "amount": 569000,
+      "category": "Dự án",
+      "id": "33f2b476-e3c"
+    },
+    {
+      "date": "28/05/2026",
+      "description": "Grab đi metro",
+      "amount": 28000,
+      "category": "Đi lại",
+      "id": "7e270a99-df2"
+    },
+    {
+      "id": "101ee635-baa",
+      "date": "24/06/2026",
+      "description": "sfsf",
+      "amount": 453468,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "a2655857-c16",
+      "date": "24/06/2026",
+      "description": "we",
+      "amount": 463477,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "81bd0a01-dc6",
+      "date": "24/06/2026",
+      "description": "et5756545",
+      "amount": 573466,
+      "category": "Sức khỏe"
+    },
+    {
+      "id": "72af928a-29b",
+      "date": "24/06/2026",
+      "description": "niggA",
+      "amount": 34536,
+      "category": "Đi lại"
+    },
+    {
+      "id": "741bcfa3-18c",
+      "date": "24/06/3000",
+      "description": "124",
+      "amount": 35453,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "2050036c-aa2",
+      "date": "24/03/275760",
+      "description": "tg",
+      "amount": 1334535,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "78201a1c-68b",
+      "date": "24/06/2026",
+      "description": "d d",
+      "amount": 4567,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "043d52e8-d86",
+      "date": "31/03/0003",
+      "description": "d b s",
+      "amount": 573466,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "b7453588-ca0",
+      "date": "24/06/275760",
+      "description": "scddddw",
+      "amount": 6578,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "8e1934e4-a22",
+      "date": "24/06/2026",
+      "description": "noi dung 1",
+      "amount": 2344,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "94702a3e-b40",
+      "date": "24/06/2026",
+      "description": "noi dung 2",
+      "amount": 32432324,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "dcffce27-b84",
+      "date": "24/06/2026",
+      "description": "4ter",
+      "amount": 345,
+      "category": "Sức khỏe"
+    },
+    {
+      "id": "aeba38c4-db6",
+      "date": "24/06/2026",
+      "description": "ffwef3",
+      "amount": 4367656,
+      "category": "Ăn uống"
+    },
+    {
+      "id": "76712c39-724",
+      "date": "24/06/2026",
+      "description": "srecersdyvrydfb",
+      "amount": 2546467,
+      "category": "Giải trí"
+    },
+    {
+      "id": "7a7e8c11-382",
+      "date": "24/06/2026",
+      "description": "ftfftyu",
+      "amount": 123653,
+      "category": "Giải trí"
+    }
+  ],
+  "incomes": [
+    {
+      "id": "3031565c-1da",
+      "date": "20/02/60624",
+      "description": "Cho thue xe tu lai",
+      "amount": 3000000,
+      "category": "Đầu tư",
+      "type": "passive"
+    },
+    {
+      "id": "3487d2aa-ae7",
+      "date": "24/06/2026",
+      "description": "Cho thue xe tu lai",
+      "amount": 3000000,
+      "category": "Đầu tư",
+      "type": "passive"
+    }
+  ],
+  "assets": [
+    {
+      "id": "1948750b-98a",
+      "date": "24/06/2026",
+      "description": "evbnhj",
+      "amount": 355798787,
+      "category": "Bất động sản",
+      "passive_income": 5463846
+    }
+  ],
+  "liabilities": [
+    {
+      "id": "f9017953-218",
+      "date": "24/06/2026",
+      "description": "Vay mua tra gop xe may",
+      "amount": 40000000,
+      "category": "Vay mua xe",
+      "expense_generated": 2000000
+    }
+  ]
+}
